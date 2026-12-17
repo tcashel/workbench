@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate plugin and marketplace JSON manifests
+        run: |
+          for f in \
+            .claude-plugin/marketplace.json \
+            plugins/workbench/.claude-plugin/plugin.json \
+            plugins/workbench/.codex-plugin/plugin.json \
+            plugins/workbench/.antigravity-plugin/plugin.json; do
+            jq empty "$f"
+          done
+      - name: Run bridge unit and contract tests
+        run: python3 -B -m unittest discover -v -s plugins/workbench/skills/bridge/scripts -p 'test_*.py'
