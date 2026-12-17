@@ -21,10 +21,10 @@ Use your host's native subagents for independent parallel work or broad codebase
 
 Use the `bridge` skill when a second model family, fresh independent review, different modality, or parallel multi-provider `council` would genuinely change the answer or shorten the work (for example, Codex for 3D/spatial geometry or security reviews, Antigravity or OpenCode for Gemini/multimodal audits, Claude for deep systems and macOS craft). Let each CLI use its own configured default model unless the user or task calls for a specialist.
 
-Brief every subagent or bridged worker with the goal, what done looks like, what you already know or ruled out, and the exact files to read. Treat returned work as evidence: inspect the diff and run verification yourself before relying on it.
+Brief every subagent or bridged worker with the goal, what done looks like, what you already know or ruled out, and the exact files to read. Treat returned work—both code and review findings—as evidence: inspect the diff, verify every finding against the actual code, and run checks yourself before relying on it. Never defend an implementation just because another agent already built it.
 
 ## Convergence and Quality
-Do not trap work in endless review or polish loops. For normal shipping work: one build, one independent cross-family review for risky or core changes, and at most one fix pass with a failing test or reproducer proving each fix bites. After two rounds of edge-case findings on a heuristic, stop patching cases—generalize from the real parser or add a seeded fuzz/property test.
+Do not trap work in endless review or polish loops. For normal shipping work: one build, one independent cross-family review for risky or core changes (using `bridge`'s severity-gated reviewer brief), and at most one fix pass with a failing test or reproducer proving each fix bites. Run `git diff --shortstat <base>` before and after review fixes; if review churn starts growing the PR meaningfully, stop and check with the user. After two rounds of edge-case findings on a heuristic, stop patching cases—generalize from the real parser or add a seeded fuzz/property test.
 
 ## Continuity Across Sessions
 Skip extra files for quick single-turn tasks. For multi-session work, expensive trials, or handoffs, maintain one small plain-text Outcome Note outside disposable worktrees (`~/.local/state/workbench/<repo>-<slug>.md`) with at most these eight lines:

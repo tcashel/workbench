@@ -4,11 +4,12 @@ Portable engineering workbench plugin shared by **Claude Code**, **Codex**, **An
 
 ## What's included
 
-One plugin containing four zero-config skills plus a session-wide `lead` agent:
+One plugin containing five zero-config skills plus a session-wide `lead` agent:
 
-- **`lead`** (skill + session agent `lead`): Accountable lead workflow with explicit **Jam** (throwaway prototypes, contrasting options) vs. **Ship** (user-visible finish line, frozen scope, capped review loops) modes, an optional 8-line cross-session Outcome Note, and plain-language reporting. Uses each host's configured default model with no hardcoded model names.
-- **`bridge`** (`scripts/bridge.py`): Zero-setup Python bridge across **Claude Code (`claude`)**, **Codex (`codex`)**, **OpenCode (`opencode`)**, and **Antigravity (`agy`)** using each unmodified, already-authenticated CLI's own configured default model. Supports parallel `council` across whichever providers are installed on the machine, `--worktree` + `--lease` isolation, and fail-closed drift detection.
-- **`ship`**: Native GitHub stacked PRs (`gh stack`), isolated generated commits, concise reviewer map, and fast merge discipline.
+- **`lead`** (skill + session agent `lead`): Accountable lead workflow with explicit **Jam** (throwaway prototypes, contrasting options) vs. **Ship** (user-visible finish line, frozen scope, capped review loops + diff-growth stop) modes, an optional 8-line cross-session Outcome Note, and plain-language reporting. Uses each host's configured default model with no hardcoded model names.
+- **`bridge`** (`scripts/bridge.py` + `references/reviewer-brief.md`): Zero-setup Python bridge across **Claude Code (`claude`)**, **Codex (`codex`)**, **OpenCode (`opencode`)**, and **Antigravity (`agy`)** using each unmodified, already-authenticated CLI's own configured default model. Supports parallel `council` across whichever providers are installed on the machine, severity-gated cross-family reviews, `--worktree` + `--lease` isolation, and fail-closed drift detection.
+- **`ship`**: Stacked PRs (`gh stack` on `github.com`, plain Git branch stacking on GitHub Enterprise Server), problem-first PR descriptions + concise reviewer map, `gh pr checks --watch` CI monitoring, and an explicit merge gate.
+- **`catch-up`**: Re-enter stale threads, branches, or old PRs via a live Git/GitHub **DROP vs. CONTINUE** check, base-branch conceptual-conflict audit (`MODERNIZE` / `REWORK` / `CLOSE`), handle-only resource cleanup, and a 15-second ELI5 summary.
 - **`retro`**: Prompt-only retrospective powered by the `juice` CLI and Git history to audit shipping-vs-ops ratio, flag runaway sessions, shed obsolete harness scaffolds, and pick tabled failures to re-test on newer models.
 
 ## Install
@@ -22,7 +23,7 @@ claude plugin marketplace add tcashel/workbench
 claude plugin install workbench@trippstack
 ```
 
-Start a full session as the lead with `claude --agent workbench:lead`, or invoke inside a running session with `/workbench:lead`, `/workbench:bridge`, `/workbench:ship`, `/workbench:retro`.
+Start a full session as the lead with `claude --agent workbench:lead`, or invoke inside a running session with `/workbench:lead`, `/workbench:bridge`, `/workbench:ship`, `/workbench:catch-up`, `/workbench:retro`.
 
 ### Codex (CLI and Desktop)
 
@@ -31,7 +32,7 @@ codex plugin marketplace add https://github.com/tcashel/workbench.git
 codex plugin add workbench@trippstack
 ```
 
-Invoke with `$lead`, `$bridge`, `$ship`, `$retro` in a new task.
+Invoke with `$lead`, `$bridge`, `$ship`, `$catch-up`, `$retro` in a new task.
 
 ### Antigravity (`agy`)
 
@@ -66,7 +67,7 @@ mkdir -p ~/.config/opencode/agents
 ln -s ~/repos/personal/workbench/plugins/workbench/agents/lead.md ~/.config/opencode/agents/lead.md
 ```
 
-OpenCode picks up changes immediately without a restart. Load any skill with `@lead`, `@bridge`, `@ship`, or `@retro` (or let the model invoke it via the `skill` tool).
+OpenCode picks up changes immediately without a restart. Load any skill with `@lead`, `@bridge`, `@ship`, `@catch-up`, or `@retro` (or let the model invoke it via the `skill` tool).
 
 ### Portable standalone (`npx skills`)
 
