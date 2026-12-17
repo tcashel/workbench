@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ship"
+  short_description: "Land changes cleanly with GitHub stacked PRs and a crisp reviewer map"
+  default_prompt: "Use $ship to package and verify this work as clean stacked pull requests."

@@ -1,0 +1,14 @@
+{
+  "name": "workbench",
+  "displayName": "Workbench",
+  "version": "1.0.0",
+  "description": "Accountable lead workflow, multi-provider agent bridge and council (Claude Code, Codex, OpenCode, Antigravity), stacked-PR shipping, and Juice-powered retros.",
+  "author": {
+    "name": "Tripp Cashel"
+  },
+  "suggestedPrompts": [
+    "Use the lead skill for this task: <describe the outcome you want to try>",
+    "Run a council across the installed providers on this design.",
+    "Use the retro skill to audit our last two weeks in Juice."
+  ]
+}

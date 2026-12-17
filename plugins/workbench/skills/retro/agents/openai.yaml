@@ -1,0 +1,4 @@
+interface:
+  display_name: "Retro"
+  short_description: "Juice-powered retrospective to audit shipping velocity, shed obsolete scaffolds, and pick re-tests"
+  default_prompt: "Use $retro to audit the last 14 days in Juice and propose harness cleanups."

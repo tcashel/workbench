@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bridge"
+  short_description: "Multi-provider agent bridge and parallel council across Claude Code, Codex, OpenCode, and Antigravity"
+  default_prompt: "Use $bridge to run a council or bring Claude Code, Codex, OpenCode, or Antigravity into this task."

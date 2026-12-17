@@ -1,0 +1,8 @@
+{
+  "name": "workbench",
+  "version": "1.0.0",
+  "description": "Accountable lead workflow, multi-provider agent bridge and council (Claude Code, Codex, OpenCode, Antigravity), stacked-PR shipping, and Juice-powered retros.",
+  "author": {
+    "name": "Tripp Cashel"
+  }
+}

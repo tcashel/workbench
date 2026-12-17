@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lead"
+  short_description: "Accountable lead workflow with Jam/Ship modes, finish lines, and cross-session continuity"
+  default_prompt: "Use $lead for this task: <describe the outcome you want to try or ship>"
