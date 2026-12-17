@@ -1,15 +1,15 @@
 {
   "name": "workbench",
-  "version": "1.0.0",
-  "description": "Accountable lead workflow, multi-provider agent bridge and council (Claude Code, Codex, OpenCode, Antigravity), stacked-PR shipping, and Juice-powered retros.",
+  "version": "1.1.0",
+  "description": "Accountable lead workflow, multi-provider agent bridge and council (Claude Code, Codex, OpenCode, Antigravity), stacked-PR shipping, stale-work catch-up, and Juice-powered retros.",
   "author": {
     "name": "Tripp Cashel"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Workbench",
-    "shortDescription": "Lead workflow, multi-provider bridge/council, stacked-PR shipping, and Juice retros.",
-    "longDescription": "One install for the full engineering workbench across Claude Code, Codex, OpenCode, and Antigravity: an accountable lead workflow, a zero-setup multi-provider bridge and parallel council, stacked-PR shipping guidance, and Juice-powered retrospectives.",
+    "shortDescription": "Lead workflow, multi-provider bridge/council, stacked-PR shipping, catch-up, and Juice retros.",
+    "longDescription": "One install for the full engineering workbench across Claude Code, Codex, OpenCode, and Antigravity: an accountable lead workflow, a zero-setup multi-provider bridge and parallel council, stacked-PR shipping guidance, stale-branch catch-up, and Juice-powered retrospectives.",
     "developerName": "Tripp Cashel",
     "category": "Productivity",
     "capabilities": [

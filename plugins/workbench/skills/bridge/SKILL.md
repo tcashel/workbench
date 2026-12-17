@@ -30,7 +30,7 @@ Note: Antigravity (`agy`) headless mode cannot mechanically block file writes on
 
 ### 2. Advisor or Fresh Reviewer (read-only)
 - `advisor`: strategy, design, second opinion; supports persistent `resume`.
-- `reviewer`: fresh read-only review of a diff or artifact; cannot be resumed. Always pick a **different model family** than the author.
+- `reviewer`: fresh read-only review of a diff or artifact; cannot be resumed. Always pick a **different model family** than the author, and structure the prompt using [references/reviewer-brief.md](references/reviewer-brief.md) (`VERDICT`, `blocker`/`should`/`nit` severity contract, anti-bloat test rules, and open-findings-only follow-ups).
 
 ```bash
 python3 "$bridge" start --repo /absolute/path/to/repo \

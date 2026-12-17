@@ -1,0 +1,4 @@
+interface:
+  display_name: "Catch Up"
+  short_description: "Re-enter stale branches or PRs with a DROP/CONTINUE gate, conceptual rebase check, and 15-second ELI5"
+  default_prompt: "Use $catch-up to check whether this branch or PR is still needed, audit conceptual drift, and give me a 15-second ELI5."
