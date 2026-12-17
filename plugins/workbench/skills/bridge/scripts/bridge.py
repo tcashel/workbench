@@ -1257,6 +1257,131 @@ def council(args: argparse.Namespace) -> int:
     return 0
 
 
+def discover_claude_models(home: Path) -> dict:
+    info: dict = {"provider": "claude", "installed": bool(shutil.which("claude")), "default": None, "aliases": [], "models": []}
+    settings_path = home / ".claude" / "settings.json"
+    if settings_path.is_file():
+        try:
+            settings = json.loads(settings_path.read_text())
+        except (OSError, json.JSONDecodeError):
+            settings = {}
+        if isinstance(settings, dict):
+            if isinstance(settings.get("model"), str) and settings["model"].strip():
+                info["default"] = settings["model"].strip()
+            found: list[str] = []
+            avail = settings.get("availableModels")
+            if isinstance(avail, list):
+                found.extend(m.strip() for m in avail if isinstance(m, str) and m.strip())
+            model_settings = settings.get("modelSettings")
+            if isinstance(model_settings, dict):
+                found.extend(k.strip() for k in model_settings.keys() if isinstance(k, str) and k.strip())
+            info["models"] = list(dict.fromkeys(found))
+    if info["installed"]:
+        try:
+            help_res = subprocess.run(["claude", "--help"], text=True, capture_output=True, timeout=10, check=False)
+            match = re.search(r"--model\s+<[^>]+>.*?(?=\n\s+-|\Z)", help_res.stdout, re.S)
+            if help_res.returncode == 0 and match:
+                aliases = re.findall(r"'([a-z0-9][a-z0-9._-]*)'", match.group())
+                info["aliases"] = list(dict.fromkeys(aliases))
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return info
+
+
+def discover_codex_models(home: Path) -> dict:
+    info: dict = {"provider": "codex", "installed": bool(shutil.which("codex")), "default": None, "aliases": [], "models": []}
+    config_path = home / ".codex" / "config.toml"
+    catalog_path: Path | None = None
+    if config_path.is_file():
+        try:
+            for raw_line in config_path.read_text().splitlines():
+                line = raw_line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if line.startswith("["):
+                    break
+                m_default = re.match(r'^model\s*=\s*"([^"]+)"', line)
+                if m_default:
+                    info["default"] = m_default.group(1).strip()
+                m_catalog = re.match(r'^model_catalog_json\s*=\s*"([^"]+)"', line)
+                if m_catalog:
+                    catalog_path = Path(os.path.expanduser(m_catalog.group(1).strip()))
+        except OSError:
+            pass
+    if catalog_path and catalog_path.is_file():
+        try:
+            data = json.loads(catalog_path.read_text())
+            entries = data.get("models", data) if isinstance(data, dict) else data
+            if isinstance(entries, list):
+                slugs = []
+                for entry in entries:
+                    if isinstance(entry, str) and entry.strip():
+                        slugs.append(entry.strip())
+                    elif isinstance(entry, dict):
+                        slug = entry.get("slug") or entry.get("id") or entry.get("name")
+                        if isinstance(slug, str) and slug.strip():
+                            slugs.append(slug.strip())
+                info["models"] = list(dict.fromkeys(slugs))
+        except (OSError, json.JSONDecodeError):
+            pass
+    return info
+
+
+def discover_opencode_models(home: Path) -> dict:
+    info: dict = {"provider": "opencode", "installed": bool(shutil.which("opencode")), "default": None, "aliases": [], "models": []}
+    for filename in ("opencode.jsonc", "opencode.json"):
+        cfg = home / ".config" / "opencode" / filename
+        if not cfg.is_file():
+            continue
+        try:
+            text = cfg.read_text()
+            match = re.search(r'"model"\s*:\s*"([^"]+)"', text)
+            if match:
+                info["default"] = match.group(1).strip()
+                break
+        except OSError:
+            pass
+    if info["installed"]:
+        try:
+            res = subprocess.run(["opencode", "models"], text=True, capture_output=True, timeout=10, check=False)
+            if res.returncode == 0:
+                lines = [line.strip() for line in res.stdout.splitlines() if line.strip() and "/" in line and not line.strip().startswith("#")]
+                info["models"] = list(dict.fromkeys(lines))
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return info
+
+
+def discover_agy_models(home: Path) -> dict:
+    return {"provider": "agy", "installed": bool(shutil.which("agy")), "default": None, "aliases": [], "models": []}
+
+
+def list_models(args: argparse.Namespace) -> int:
+    home = Path.home()
+    discoverers = {
+        "agy": discover_agy_models,
+        "claude": discover_claude_models,
+        "codex": discover_codex_models,
+        "opencode": discover_opencode_models,
+    }
+    selected = [args.provider] if args.provider else list(PROVIDERS)
+    results = [discoverers[p](home) for p in selected]
+    if args.json:
+        print(json.dumps({"providers": results}, indent=2))
+        return 0
+    for item in results:
+        status = "installed" if item["installed"] else "not installed"
+        default = item["default"] or "(CLI default)"
+        print(f"## {item['provider']} ({status}) — default: {default}")
+        if item["aliases"]:
+            print("  aliases: " + ", ".join(item["aliases"]))
+        if item["models"]:
+            print("  models:  " + ", ".join(item["models"]))
+        elif item["installed"] and not item["aliases"]:
+            print("  models:  (uses CLI default; pass --model to override)")
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     subparsers = result.add_subparsers(dest="command", required=True)
@@ -1304,6 +1429,9 @@ def parser() -> argparse.ArgumentParser:
     council_parser.add_argument("--effort", choices=EFFORTS, help="reasoning effort forwarded to providers")
     council_parser.add_argument("--timeout", type=positive_timeout, default=COUNCIL_TIMEOUT_SECONDS)
     council_parser.add_argument("--json", action="store_true", help="emit structured JSON")
+    models_parser = subparsers.add_parser("models", help="list configured defaults, aliases, and local model slugs per installed provider")
+    models_parser.add_argument("--provider", choices=PROVIDERS, help="inspect a single provider")
+    models_parser.add_argument("--json", action="store_true", help="emit structured JSON")
     return result
 
 
@@ -1329,6 +1457,7 @@ def main() -> int:
             "release": release,
             "acknowledge": acknowledge,
             "council": council,
+            "models": list_models,
         }[args.command](args)
     except (FileNotFoundError, RuntimeError, ValueError, json.JSONDecodeError, subprocess.SubprocessError) as error:
         print(f"error: {error}", file=sys.stderr)

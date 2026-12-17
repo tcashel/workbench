@@ -57,6 +57,15 @@ Advisors, reviewers, and council members use `read-only`; collaborators use `wor
 - Snapshots include Git porcelain status codes (`M `, ` M`, `??`, etc.), current branch name, sensitive `.git/*` files, and `HEAD` SHA — so staging changes, switching branches, or making unauthorized commits (even on leased files) all fail closed with exit code `3`.
 - When `--worktree` is passed for a `collaborator`, `bridge.py` creates a uniquely named isolated worktree under `<git-common-dir>/workbench-worktrees/<task-id>-<token>` on branch `bridge/<task-id>-<token>`. Because that checkout is exclusive to the task, ignored build artifacts (`.nuxt`, `target`, `node_modules`) do not trigger `blocked-by-drift`, while any tracked or non-ignored untracked edit outside `--lease` still fails closed with exit code `3`.
 
+## Model discovery (`models` subcommand)
+
+`python3 bridge.py models [--provider agy|claude|codex|opencode] [--json]` inspects each installed CLI's local configuration and catalogs without making model API calls:
+
+- **`claude`**: reads `~/.claude/settings.json` (`model`, `availableModels`, `modelSettings`) and parses advertised built-in aliases from `claude --help` (for example `fable`, `opus`, `sonnet`).
+- **`codex`**: reads top-level `model` and `model_catalog_json` from `~/.codex/config.toml` and lists slugs from the referenced catalog JSON.
+- **`opencode`**: reads `model` from `~/.config/opencode/opencode.jsonc` / `opencode.json` and runs `opencode models`.
+- **`agy`**: reports install availability (uses its own configured default unless overridden via `--model`).
+
 ## Verification
 
 Run the offline unit and provider-contract tests (no real model calls):

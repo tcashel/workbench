@@ -34,7 +34,14 @@ import time
 provider = Path(sys.argv[0]).name
 arguments = sys.argv[1:]
 if arguments == ["--help"]:
-    print(os.environ.get("FIXTURE_HELP", "--effort <level> Effort (low, medium, high, xhigh, max)"))
+    print(os.environ.get(
+        "FIXTURE_HELP",
+        "--effort <level> Effort (low, medium, high, xhigh, max)\n"
+        "  --model <model> Model for the current session. Use an alias (e.g. 'fable', 'opus', or 'sonnet').\n",
+    ))
+    sys.exit(0)
+if provider == "opencode" and arguments == ["models"]:
+    print(os.environ.get("FIXTURE_OPENCODE_MODELS", "example-gemini/model-neon\nexample-openai/model-terra"))
     sys.exit(0)
 stdin_prompt = sys.stdin.read()
 prompt = stdin_prompt
@@ -583,6 +590,40 @@ class BridgeIntegrationTests(unittest.TestCase):
         self.assertEqual(by_provider["claude"]["status"], "ok")
         self.assertEqual(by_provider["codex"]["status"], "ok")
         self.assertEqual(by_provider["opencode"]["status"], "ok")
+
+    def test_models_discovers_defaults_aliases_and_local_catalogs(self):
+        fake_home = self.root / "home"
+        (fake_home / ".claude").mkdir(parents=True)
+        (fake_home / ".claude/settings.json").write_text(json.dumps({
+            "model": "opus",
+            "modelSettings": {"claude-fable-5-2": {"effortLevel": "xhigh"}},
+        }))
+        (fake_home / ".codex").mkdir(parents=True)
+        catalog_file = fake_home / ".codex/catalog.json"
+        catalog_file.write_text(json.dumps({"models": [{"slug": "example.gpt-sol"}, {"slug": "example.gpt-terra"}]}))
+        (fake_home / ".codex/config.toml").write_text(
+            f'model = "example.gpt-terra"\nmodel_catalog_json = "{catalog_file}"\n\n[other]\nmodel = "ignored"\n'
+        )
+        (fake_home / ".config/opencode").mkdir(parents=True)
+        (fake_home / ".config/opencode/opencode.jsonc").write_text('{\n  "model": "example-gemini/model-neon"\n}\n')
+        (self.binary / "agy").unlink()
+
+        res = self.invoke("models", "--json", extra_env={"HOME": str(fake_home)})
+        self.assertEqual(res.returncode, 0, res.stderr)
+        by_provider = {p["provider"]: p for p in json.loads(res.stdout)["providers"]}
+        self.assertFalse(by_provider["agy"]["installed"])
+        self.assertEqual(by_provider["claude"]["default"], "opus")
+        self.assertEqual(by_provider["claude"]["aliases"], ["fable", "opus", "sonnet"])
+        self.assertIn("claude-fable-5-2", by_provider["claude"]["models"])
+        self.assertEqual(by_provider["codex"]["default"], "example.gpt-terra")
+        self.assertEqual(by_provider["codex"]["models"], ["example.gpt-sol", "example.gpt-terra"])
+        self.assertEqual(by_provider["opencode"]["default"], "example-gemini/model-neon")
+        self.assertEqual(by_provider["opencode"]["models"], ["example-gemini/model-neon", "example-openai/model-terra"])
+
+        single = self.invoke("models", "--provider", "claude", extra_env={"HOME": str(fake_home)})
+        self.assertEqual(single.returncode, 0, single.stderr)
+        self.assertIn("claude (installed)", single.stdout)
+        self.assertIn("aliases: fable, opus, sonnet", single.stdout)
 
     def test_recursion_marker_blocks_all_state_changing_commands(self):
         for cmd in (

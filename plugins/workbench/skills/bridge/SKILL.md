@@ -12,7 +12,9 @@ Resolve `scripts/bridge.py` relative to **this installed `SKILL.md`**, including
 
 ## Context boundary and provider choice (zero config files)
 - **Authorized scope only:** Calling another provider sends the prompt and any repository context it reads to that provider under its existing account. Share only the context needed for the user's task, never include secrets or unrelated private data, and never weaken hooks or credentials.
-- **No hardcoded model lists:** Omit `--model` so the target CLI uses **its own configured default model**. Only pass `--model` when the user asks for one or a task needs a dedicated specialist model (for example, a dedicated security-review model). If a requested model is rejected, treat it as a blocker — never silently substitute another model.
+- **No hardcoded model lists — live discovery when a model is named:**
+  - When the user doesn't specify a model, omit `--model` so each CLI uses **its own configured default model**.
+  - When the user asks for a specific model or nickname (for example, *"ask fable for a review"*, *"use sol 6.2"*, *"review with neon"*), run `python3 "$bridge" models` first (local, instant, zero API calls) to discover each installed CLI's configured default, built-in family aliases (such as Claude's `fable`, `opus`, `sonnet`), and local model catalog on **this** machine. Pass the exact `--provider <cli> --model <slug-or-alias>` to `bridge.py`. Never guess a slug or silently fall back to the default model if a requested model is rejected.
 - Use `--provider claude|codex|opencode|agy` to pick a target directly, or `--caller claude|codex|opencode|agy` to route to a different default family (`claude` → `codex`, `codex` → `claude`, `opencode` → `codex`, `agy` → `codex`). Never infer the caller from environment variables.
 - Pass `--effort LEVEL` only when needed (`none|low|medium|high|xhigh|max`; `minimal` is Codex-only; OpenCode applies effort via `provider/model#variant`, so pass `--model provider/model` with `--effort` or include `#variant` directly in `--model`).
 
